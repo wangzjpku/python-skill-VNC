@@ -10,7 +10,7 @@
 
 ## 中文
 
-通过 **Playwright 控制浏览器**，在浏览器中运行 **noVNC 客户端** 来控制桌面程序。
+**python-skill-VNC** 是一个通过 Playwright 控制浏览器内的 VNC 客户端，从而实现同时操控 Web 页面、内嵌桌面应用程序和其他 GUI 程序的 Python 库，组成一个 Skill。其核心原理是：Playwright 启动浏览器并加载 VNC 网页界面，通过 JavaScript 注入的方式模拟鼠标点击、键盘输入等操作，这些操作经由 WebSocket 转发到 VNC 服务器，最终控制真实的桌面程序。典型应用场景包括：在浏览器一个标签页操作 VNC 桌面（如打开记事本、运行 KiCad），同时在另一个标签页访问网页，实现"一套 API 同时控制浏览器和桌面"的混合自动化需求。
 
 ### 🎯 核心特性
 
@@ -67,18 +67,18 @@ async def main():
         websocket_port=6080,
         password="password"
     )
-    
+
     async with PlaywrightVNCController(vnc_config=config) as ctrl:
         # 操作桌面
         await ctrl.vnc_hotkey("win", "r")
         await ctrl.vnc_type("notepad")
         await ctrl.vnc_hotkey("return")
         await ctrl.vnc_type("Hello World!")
-        
+
         # 同时操作网页
         page = await ctrl.new_page("web")
         await page.goto("https://example.com")
-        
+
         # 截图
         await ctrl.vnc_screenshot("desktop.png")
 
@@ -117,7 +117,7 @@ python-skill-VNC/
 
 ## English
 
-Control desktop applications through **Playwright** by running **noVNC client** in the browser.
+**python-skill-VNC** is a Python library that controls VNC client within the browser through Playwright, enabling simultaneous operation of Web pages, embedded desktop applications, and other GUI programs, forming a Skill. Its core principle is: Playwright launches the browser and loads the VNC web interface, using JavaScript injection to simulate mouse clicks, keyboard inputs, and other operations. These operations are forwarded via WebSocket to the VNC server, ultimately controlling real desktop programs. Typical use cases include: operating VNC desktop in one browser tab (like opening Notepad, running KiCad), while accessing web pages in another tab, achieving "one API to simultaneously control browser and desktop" hybrid automation.
 
 ### 🎯 Key Features
 
@@ -174,18 +174,18 @@ async def main():
         websocket_port=6080,
         password="password"
     )
-    
+
     async with PlaywrightVNCController(vnc_config=config) as ctrl:
         # Control desktop
         await ctrl.vnc_hotkey("win", "r")
         await ctrl.vnc_type("notepad")
         await ctrl.vnc_hotkey("return")
         await ctrl.vnc_type("Hello World!")
-        
+
         # Control web page simultaneously
         page = await ctrl.new_page("web")
         await page.goto("https://example.com")
-        
+
         # Screenshot
         await ctrl.vnc_screenshot("desktop.png")
 
