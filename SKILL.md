@@ -1,6 +1,6 @@
 ---
 name: playwright-desktop-hybrid
-description: 通过 Playwright 控制浏览器内的 VNC 客户端，同时操作 Web 和桌面程序
+description: 通过 Playwright 控制浏览器内的 VNC 客户端，从而实现同时操控 Web 页面、内嵌桌面应用程序和其他 GUI 程序的 Python 库，组成一个 Skill。
 trigger:
   - playwright vnc
   - 浏览器控制桌面
@@ -13,7 +13,7 @@ author: Claude Code
 
 # Playwright + VNC 混合自动化
 
-通过 **Playwright 控制浏览器**，在浏览器中运行 **noVNC 客户端** 来控制桌面程序。
+**python-skill-VNC** 是一个通过 Playwright 控制浏览器内的 VNC 客户端，从而实现同时操控 Web 页面、内嵌桌面应用程序和其他 GUI 程序的 Python 库，组成一个 Skill。其核心原理是：Playwright 启动浏览器并加载 VNC 网页界面，通过 JavaScript 注入的方式模拟鼠标点击、键盘输入等操作，这些操作经由 WebSocket 转发到 VNC 服务器，最终控制真实的桌面程序。典型应用场景包括：在浏览器一个标签页操作 VNC 桌面（如打开记事本、运行 KiCad），同时在另一个标签页访问网页，实现"一套 API 同时控制浏览器和桌面"的混合自动化需求。
 
 ## 架构
 
@@ -23,7 +23,7 @@ author: Claude Code
 Playwright API
     ↓
 浏览器 (Chrome/Firefox)
-    ├─ 标签1: noVNC 客户端 → WebSocket → VNC 服务器 → 桌面程序
+    ├─ 标签1: VNC 客户端 → WebSocket → VNC 服务器 → 桌面程序
     └─ 标签2: 普通网页 (Google, 测试页面等)
     ↓
 对外暴露: 仅 Playwright 接口 (默认 localhost:端口)
@@ -89,7 +89,7 @@ async def main():
         await ctrl.vnc_click(100, 200)
         await ctrl.vnc_type("Hello World")
         await ctrl.vnc_hotkey("ctrl", "alt", "t")
-        
+
         # 截图
         await ctrl.vnc_screenshot("desktop.png")
 
@@ -103,12 +103,12 @@ async with PlaywrightVNCController() as ctrl:
     # 1. 操作 VNC 桌面
     await ctrl.vnc_click(100, 100)
     await ctrl.vnc_type("echo 'Hello'")
-    
+
     # 2. 创建新标签页操作网页
     web_page = await ctrl.new_page("web")
     await web_page.goto("https://example.com")
     await web_page.click("#submit")
-    
+
     # 3. 切回 VNC 继续操作桌面
     await ctrl.switch_to_vnc()
     await ctrl.vnc_hotkey("return")
@@ -188,10 +188,10 @@ async with PlaywrightVNCController(headless=False) as ctrl:
     await ctrl.vnc_type("notepad")
     await ctrl.vnc_hotkey("return")
     await ctrl.vnc_wait(2000)
-    
+
     # 输入文本
     await ctrl.vnc_type("Hello from Playwright!")
-    
+
     # 保存
     await ctrl.vnc_hotkey("ctrl", "s")
     await ctrl.vnc_wait(1000)
@@ -207,10 +207,10 @@ async with PlaywrightVNCController() as ctrl:
     web = await ctrl.new_page("download")
     await web.goto("https://example.com/download")
     await web.click("#download-btn")
-    
+
     # 等待下载对话框
     await ctrl.vnc_wait(2000)
-    
+
     # 在 VNC 中处理保存对话框
     await ctrl.switch_to_vnc()
     await ctrl.vnc_click(800, 600)  # 点击保存
@@ -224,17 +224,17 @@ async with PlaywrightVNCController() as ctrl:
 async with PlaywrightVNCController() as ctrl:
     # 标签1: VNC 桌面 (自动创建)
     await ctrl.vnc_click(100, 100)
-    
+
     # 标签2: 搜索引擎
     google = await ctrl.new_page("google")
     await google.goto("https://google.com")
     await google.fill("input", "error code 0x80070005")
     await google.press("input", "Enter")
-    
+
     # 标签3: 测试页面
     test = await ctrl.new_page("test")
     await test.goto("https://example.com/test")
-    
+
     # 切回 VNC 应用搜索结果
     await ctrl.switch_to_vnc()
     await ctrl.vnc_type("解决方案...")
